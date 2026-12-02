@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${DB__USER:?Set DB__USER in backend/.env.test}
+      POSTGRES_PASSWORD: ${DB__PASSWORD:?Set DB__PASSWORD in backend/.env.test}
+      POSTGRES_DB: ${DB__NAME:?Set DB__NAME in backend/.env.test}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_test:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_test:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  tests:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    working_dir: /app
+    env_file:
+      - ./backend/.env.test
+    environment:
+      # Inside Docker, use Compose service names, not localhost.
+      DB__HOST: postgres
+      DB__PORT: "5432"
+      REDIS__HOST: redis
+      REDIS__PORT: "6379"
+      ENV_STATE: test
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["sh", "-c", "uv run alembic upgrade head && uv run pytest"]
+    restart: "no"
+
+volumes:
+  postgres_test:
+  redis_test:
