@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB__USER:?Set DB__USER in backend/.env.dev}
+      POSTGRES_PASSWORD: ${DB__PASSWORD:?Set DB__PASSWORD in backend/.env.dev}
+      POSTGRES_DB: ${DB__NAME:?Set DB__NAME in backend/.env.dev}
+    ports:
+      - "${DB__PORT:-5432}:5432"
+    volumes:
+      - postgres_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "${REDIS__PORT:-6379}:6379"
+    volumes:
+      - redis_dev:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_dev:
+  redis_dev:
