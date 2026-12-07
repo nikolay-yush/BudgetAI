@@ -1,3 +1,4 @@
+
 # ==========================================
 # Python & Environment Cache
 # ==========================================
@@ -11,17 +12,19 @@ env/
 ENV/
 
 # ==========================================
-# Python Build & Tools (uv, ruff, pytest, mypy)
+# Python Build & Tools
 # ==========================================
 dist/
 build/
 *.egg-info/
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
 .mypy_cache/
 .ruff_cache/
 .tox/
+.hypothesis/
 
 # ==========================================
 # Nuxt 4 / Node.js / Frontend
@@ -39,11 +42,13 @@ pnpm-debug.log*
 *.tsbuildinfo
 
 # ==========================================
-# Environment & Secrets (Security)
+# Environment & Secrets
 # ==========================================
 .env
 .env.*
 !.env.example
+!.env.*.example
+
 *.key
 *.pem
 *.crt
@@ -51,11 +56,14 @@ secrets/
 config/secrets/
 
 # ==========================================
-# Database, Media & Runtime Storage
+# Database & Runtime Storage
 # ==========================================
 *.db
 *.sqlite
 *.sqlite3
+*.dump
+*.bak
+
 /uploads/
 /media/
 /temp/
@@ -64,14 +72,12 @@ config/secrets/
 *.log
 
 # ==========================================
-# Docker & Nginx 
+# Docker & Infrastructure
 # ==========================================
-# Dockerfile*
-# docker-compose*.yml
-# .dockerignore
-# nginx/
-# *.conf
 docker-compose.override.yml
+
+# Keep Dockerfiles, Compose files, Nginx configs
+# and infrastructure configuration tracked.
 
 # ==========================================
 # IDEs & OS Files
@@ -85,8 +91,6 @@ docker-compose.override.yml
 Thumbs.db
 
 # ==========================================
-# Alembic & Task Runners
+# Task Runners
 # ==========================================
 .task/
-# alembic/versions/*.py
-# !alembic/versions/.gitkeep

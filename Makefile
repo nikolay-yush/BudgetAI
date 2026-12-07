@@ -1,77 +1,72 @@
-.PHONY: help
-help: ## Show available commands
-	@awk 'BEGIN {FS = ":.*?## "} \
-		/^# ={5,}/ { \
-			getline; \
-			if ($$0 ~ /^#[[:space:]]*=+/) { \
-				gsub(/^#[[:space:]=]+|[[:space:]=]+$$/, "", $$0); \
-				if (length($$0) > 0) printf "\n==== %s ====\n", $$0; \
-				getline; \
-			} \
-			next; \
-		} \
-		/^# ====/ { \
-			gsub(/^# ====[[:space:]]*|[[:space:]=]+$$/, "", $$0); \
-			if (length($$0) > 0) printf "\n==== %s ====\n", $$0; \
-			next; \
-		} \
-		/^[a-zA-Z0-9_-]+:.*?## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+.PHONY: help dev
 
 # ==========================
 # ==== Project =============
 # ==========================
-.PHONY: dev-local-up
+help: ## Show available commands
+	@awk 'BEGIN {FS = ":.*?## "} \
+		/^# ==== / {gsub(/^# ==== | ====$/, "", $$0); printf "\n==== %s ====\n", $$0; next} \
+		/^[a-zA-Z0-9_-]+:.*?## / {printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-dev-local-up: ## Start infrastructure, backend and frontend locally
-	@$(MAKE) infra-up
-	@$(MAKE) -j2 back-local-up front-local-up
-
-# ==========================
-# ==== Infrastructure ======
-# ==========================
-.PHONY: infra-up infra-down infra-logs infra-ps
-
-infra-up: ## Start PostgreSQL and Redis in Docker
-	docker compose --env-file backend/.env.dev -f compose.dev.yml up -d postgres redis
-
-infra-down: ## Stop PostgreSQL and Redis (keep data)
-	docker compose --env-file backend/.env.dev -f compose.dev.yml stop postgres redis
-
-infra-logs: ## Follow PostgreSQL and Redis logs
-	docker compose --env-file backend/.env.dev -f compose.dev.yml logs -f postgres redis
-
-infra-ps: ## Show infrastructure container status
-	docker compose --env-file backend/.env.dev -f compose.dev.yml ps
+dev: ## Start fullstack application
+	@$(MAKE) -j2 back-up front-up
 
 # ==========================
-# ==== Backend FastAPI =====
+# ==== PostgreSQL ==========
 # ==========================
-.PHONY: back-local-up
+.PHONY: pg-up pg-down pg-logs
 
-back-local-up: ## Run FastAPI locally
+pg-up: ## Start PostgreSQL
+	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml up -d --wait postgres
+
+pg-down: ## Stop PostgreSQL
+	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml stop postgres
+
+pg-logs: ## Show PostgreSQL logs
+	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml logs -f postgres
+
+# ==========================
+# ==== Redis ===============
+# ==========================
+.PHONY: redis-up redis-down redis-logs
+
+redis-up: ## Start Redis
+	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml up -d --wait redis
+
+redis-down: ## Stop Redis
+	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml stop redis
+
+redis-logs: ## Show Redis logs
+	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml logs -f redis
+
+# ==========================
+# ==== Backend =============
+# ==========================
+.PHONY: back-up
+
+back-up: ## Run FastAPI locally
+	@$(MAKE) pg-up
+	@$(MAKE) redis-up
 	uv --directory backend run fastapi dev main.py
 
 # ==========================
-# ==== Frontend Nuxt =======
+# ==== Frontend ============
 # ==========================
-.PHONY: front-local-up
+.PHONY: front-up
 
-front-local-up: ## Run Nuxt frontend locally
+front-up: ## Run Nuxt locally
 	npm --prefix frontend run dev
 
 # ==========================
 # ==== Tests ===============
 # ==========================
-.PHONY: test test-down test-logs
+.PHONY: test-db-up test-db-down test-db-reset
 
-test: ## Build and run backend tests in an isolated Docker stack, then remove it
-	@docker compose --env-file backend/.env.test -f compose.test.yml up --build --abort-on-container-exit --exit-code-from tests tests; \
-	status=$$?; \
-	docker compose --env-file backend/.env.test -f compose.test.yml down -v; \
-	exit $$status
+test-db-up: ## Start test PostgreSQL and Redis
+	docker compose --env-file backend/.env.test -f docker-compose.test.yml up -d --wait
 
-test-down: ## Stop and remove test containers and test volumes
-	docker compose --env-file backend/.env.test -f compose.test.yml down -v
+test-db-down: ## Stop and remove test containers (keep volumes)
+	docker compose --env-file backend/.env.test -f docker-compose.test.yml down
 
-test-logs: ## Show test stack logs
-	docker compose --env-file backend/.env.test -f compose.test.yml logs -f
+test-db-reset: ## Remove test containers and all test data
+	docker compose --env-file backend/.env.test -f docker-compose.test.yml down -v
