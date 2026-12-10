@@ -1,8 +1,18 @@
+import logging
+
 from fastapi import FastAPI
 
-app = FastAPI(title="BudgetAI")
+from app.api.v1.router import api_v1_router
+from app.core.lifespan import lifespan
+from app.core.logger import setup_logging
 
+setup_logging()
 
-@app.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok"}
+logger = logging.getLogger(__name__)
+
+app = FastAPI(
+    title="BudgetAI",
+    lifespan=lifespan,
+)
+
+app.include_router(api_v1_router)
