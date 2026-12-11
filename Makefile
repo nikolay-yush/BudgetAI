@@ -14,7 +14,7 @@ dev: ## Start fullstack application
 # ==========================
 # ==== PostgreSQL ==========
 # ==========================
-.PHONY: pg-up pg-down pg-logs
+.PHONY: pg-up pg-down pg-restart pg-recreate pg-logs
 
 pg-up: ## Start PostgreSQL
 	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml up -d --wait postgres
@@ -22,19 +22,31 @@ pg-up: ## Start PostgreSQL
 pg-down: ## Stop PostgreSQL
 	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml stop postgres
 
+pg-restart: ## Restart PostgreSQL
+	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml restart postgres
+
+pg-recreate: ## Recreate PostgreSQL container
+	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml up -d --wait --force-recreate postgres
+
 pg-logs: ## Show PostgreSQL logs
 	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml logs -f postgres
 
 # ==========================
 # ==== Redis ===============
 # ==========================
-.PHONY: redis-up redis-down redis-logs
+.PHONY: redis-up redis-down redis-recreate redis-logs
 
 redis-up: ## Start Redis
 	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml up -d --wait redis
 
 redis-down: ## Stop Redis
 	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml stop redis
+
+redis-recreate: ## Recreate Redis container
+	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml up -d --wait --force-recreate redis
+
+redis-restart: ## Restart Redis
+	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml restart redis
 
 redis-logs: ## Show Redis logs
 	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml logs -f redis
@@ -58,15 +70,21 @@ front-up: ## Run Nuxt locally
 	npm --prefix frontend run dev
 
 # ==========================
-# ==== Tests ===============
+# ==== Test ================
 # ==========================
-.PHONY: test-db-up test-db-down test-db-reset
+.PHONY: test-db-up test-db-down test-db-restart test-db-reset test-db-logs
 
 test-db-up: ## Start test PostgreSQL and Redis
 	docker compose --env-file backend/.env.test -f docker-compose.test.yml up -d --wait
 
-test-db-down: ## Stop and remove test containers (keep volumes)
+test-db-down: ## Remove test containers and keep volumes
 	docker compose --env-file backend/.env.test -f docker-compose.test.yml down
+
+test-db-restart: ## Restart test PostgreSQL and Redis
+	docker compose --env-file backend/.env.test -f docker-compose.test.yml restart
 
 test-db-reset: ## Remove test containers and all test data
 	docker compose --env-file backend/.env.test -f docker-compose.test.yml down -v
+
+test-db-logs: ## Show test infrastructure logs
+	docker compose --env-file backend/.env.test -f docker-compose.test.yml logs -f
