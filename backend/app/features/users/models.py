@@ -20,12 +20,23 @@ class User(Base):
     """Model representing a user in the system."""
 
     __tablename__ = "users"
+    
+    __mapper_args__ = {"eager_defaults": True}
 
     __table_args__ = (
         Index(
             "uq_users_email_lower",
             text("lower(email)"),
             unique=True,
+        ),
+
+        Index("ix_users_created_at_id", "created_at", "id"),
+
+        Index(
+            "ix_users_full_name_trgm",
+            "full_name",
+            postgresql_using="gin",
+            postgresql_ops={"full_name": "gin_trgm_ops"},
         ),
     )
 
