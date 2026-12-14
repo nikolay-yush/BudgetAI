@@ -7,4 +7,7 @@ from app.db.postgres.session import async_session_factory
 
 async def get_postgres_session() -> AsyncGenerator[AsyncSession, None]:
     async with async_session_factory() as session:
-        yield session
+        try:
+            yield session
+        finally:
+            await session.rollback()
