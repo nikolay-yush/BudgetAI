@@ -1,10 +1,11 @@
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.features.users.enums import UserStatus
 from app.features.users.models import User
-from app.features.users.schemas import UserCreateData, UsersFilters, UserUpdateData
 
 
 class UsersRepository:
@@ -32,35 +33,43 @@ class UsersRepository:
 
     async def get_users_by_filters(
         self,
-        filters: UsersFilters,
+        filters: dict[str, Any],
     ) -> tuple[list[User], int]:
         conditions = []
 
-        if filters.email is not None:
-            conditions.append(func.lower(User.email) == str(filters.email).lower())
+        if filters.get("email") is not None:
+            conditions.append(func.lower(User.email) == str(filters["email"]).lower())
 
-        if filters.full_name is not None:
+        if filters.get("full_name") is not None:
             conditions.append(
                 User.full_name.icontains(
-                    filters.full_name,
+                    filters["full_name"],
                     autoescape=True,
                 )
             )
 
-        if filters.role is not None:
-            conditions.append(User.role == filters.role)
+        if filters.get("role") is not None:
+            conditions.append(User.role == filters["role"])
 
-        if filters.status is not None:
-            conditions.append(User.status == filters.status)
+        if filters.get("status") is not None:
+            conditions.append(User.status == filters["status"])
 
-        if filters.email_verified is not None:
-            conditions.append(User.email_verified == filters.email_verified)
+        if filters.get("email_verified") is not None:
+            conditions.append(User.email_verified == filters["email_verified"])
 
         date_filters = (
-            (User.last_seen_at, filters.last_seen_from, filters.last_seen_to),
-            (User.last_login_at, filters.last_login_from, filters.last_login_to),
-            (User.created_at, filters.created_from, filters.created_to),
-            (User.updated_at, filters.updated_from, filters.updated_to),
+            (
+                User.last_seen_at,
+                filters.get("last_seen_from"),
+                filters.get("last_seen_to")
+            ),
+            (
+                User.last_login_at,
+                filters.get("last_login_from"),
+                filters.get("last_login_to")
+            ),
+            (User.created_at, filters.get("created_from"), filters.get("created_to")),
+            (User.updated_at, filters.get("updated_from"), filters.get("updated_to")),
         )
 
         for column, date_from, date_to in date_filters:
@@ -80,8 +89,8 @@ class UsersRepository:
             select(User)
             .where(*conditions)
             .order_by(User.created_at.desc(), User.id.desc())
-            .offset(filters.skip)
-            .limit(filters.limit)
+            .offset(filters.get("skip", 0))
+            .limit(filters.get("limit", 100))
         )
 
         result = await self._db.execute(users_query)
@@ -94,11 +103,11 @@ class UsersRepository:
 
     async def create_user(
         self,
-        data: UserCreateData
+        data: dict[str, Any],
     ) -> User:
         query = (
             insert(User)
-            .values(**data.model_dump())
+            .values(**data)
             .returning(User)
         )
 
@@ -111,7 +120,7 @@ class UsersRepository:
     async def update_user(
         self,
         user_id: int,
-        data: UserUpdateData,
+        data: dict[str, Any],
     ) -> User | None:
         query = (
             update(User)
@@ -167,4 +176,22 @@ class UsersRepository:
 
         return result.rowcount > 0
 
-    
+    async def update_user_status(
+        self,
+        user_id: int,
+        status: UserStatus,
+        ban_reason: str | None = None,
+    ) -> User | None:
+        query = (
+            update(User)
+            .where(User.id == user_id)
+            .values(
+                status=status,
+                ban_reason=ban_reason,
+            )
+            .returning(User)
+        )
+
+        result = await self._db.execute(query)
+
+        return result.scalar_one_or_none()

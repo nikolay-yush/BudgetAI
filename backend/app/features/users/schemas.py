@@ -148,3 +148,10 @@ class UserRead(BaseModel):
 
     created_at: datetime
     updated_at: datetime
+
+
+class UserListResponse(BaseModel):
+    """Paginated list of users."""
+
+    users: list[UserRead]
+    total: int = Field(ge=0)
