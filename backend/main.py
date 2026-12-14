@@ -1,15 +1,15 @@
 import logging
 
-from backend.app.api.exception_handlers import (
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.api.exception_handlers import (
     handle_app_error,
     handle_http_error,
     handle_unexpected_error,
     handle_validation_error,
 )
-from fastapi import FastAPI
-from fastapi.exceptions import RequestValidationError
-from starlette.exceptions import HTTPException as StarletteHTTPException
-
 from app.api.v1.router import api_v1_router
 from app.core.exceptions import AppError
 from app.core.lifespan import lifespan
