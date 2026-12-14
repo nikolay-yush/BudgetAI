@@ -2,6 +2,8 @@ import logging
 
 from fastapi import APIRouter
 
+from app.features.users.router import users_router
+
 logger = logging.getLogger(__name__)
 
 api_v1_router = APIRouter(prefix="/api/v1")
@@ -78,4 +80,4 @@ async def health_api() -> dict[str, str]:
 
 
 # Register feature routers below:
-# api_v1_router.include_router(users_router, prefix="/users", tags=["Users"])
+api_v1_router.include_router(users_router, prefix="/users", tags=["Users"])
