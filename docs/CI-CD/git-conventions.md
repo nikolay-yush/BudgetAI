@@ -10,6 +10,7 @@
     `tg-bot` -Telegram bot handlers, notifications, and commands
     `service` - standalone microservice or dedicated background worker
     `docs` - project documentation guides and templates
+    `tests` - integration, E2E, and cross-service test suites
 
 <scope> - which functionality of layer is affected
 
@@ -24,3 +25,4 @@
 | `perf`     | Performance optimization       | `perf(backend/transactions): add composite index on user_id and created_at` |
 | `ci`       | CI/CD pipeline configuration   | `ci(infra/github): run pytest and ruff on pull requests` |
 | `build`    | Build system or external dependencies | `build(infra/docker): pin python and node base image versions` |
+| `test`     | Adding or updating tests       | `test(backend/users): cover case-insensitive email uniqueness` |
