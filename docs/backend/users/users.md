@@ -1,36 +1,34 @@
 # Feature: Users
 
 ## Overview
-Manages user accounts, profile attributes, email verification state, access roles (`UserRole`), account lifecycle status (`UserStatus`), and activity tracking in **BudgetAI**. Currently the `User` SQLAlchemy model, enums, and PostgreSQL indexes are defined; HTTP endpoints, schemas, and service/repository layers will be added during feature implementation.
+Manages user accounts, profile data, verification status, access roles (`UserRole`), account lifecycle states (`UserStatus`), and basic activity timestamps in **BudgetAI**. Currently, the `users` table, `User` model, enums, and PostgreSQL indexes are implemented, while endpoints, schemas, and service/repository layers are still being built out.
 
-## Models, Endpoints & Flow
-- **Table & Model:** `users` (`User` in `app/features/users/models.py`), with `eager_defaults = True`.
-- **Enums:** `UserRole` (`user_role_enum`) and `UserStatus` (`user_status_enum`) in `app/features/users/enums.py`, persisted via enum `.value` strings.
-- **Identifiers & Profile:** `id` (`Integer`, PK, autoincrement), `public_id` (`UUID`, unique, `uuid4` default), `email` (`String(255)`), `hashed_password` (`String(255)`), `full_name` (`String(150)`, nullable), `avatar_key` (`String(512)`, nullable).
-- **Access & Lifecycle:** `email_verified` (`Boolean`, default/server_default `false`), `role` (`UserRole`, default `USER`), `status` (`UserStatus`, default `ACTIVE`), `ban_reason` (`String(500)`, nullable).
-- **Activity & Timestamps:** `last_login_at` (`DateTime(timezone=True)`, nullable), `last_seen_at` (`DateTime(timezone=True)`, nullable), `created_at` and `updated_at` (`DateTime(timezone=True)`, server timestamps).
-- **Indexes:**
-  - `uq_users_email_lower` — unique index on `lower(email)`.
-  - `ix_users_created_at_id` — composite B-tree index on `(created_at, id)`.
-  - `ix_users_full_name_trgm` — GIN index on `full_name` using `gin_trgm_ops` (requires `pg_trgm`).
-- **Planned Flow:** Registration and profile lookup/update will normalize email and attributes, enforce role/status checks, and avoid exposing internal identifiers or password hashes in API responses.
+## Technical essence of data:
+- **Data representation:**
+  - Stored in the `users` PostgreSQL table (`User` model in `app/features/users/models.py`, `eager_defaults = True`) with `UserRole` and `UserStatus` enums (`app/features/users/enums.py`, persisted as `.value`).
+  - Key fields: `id` (internal primary key), `public_id` (unique `UUID` for external references), `email`, `hashed_password`, `full_name`, `avatar_key`, `email_verified`, `role`, `status`, `ban_reason`, and activity/audit timestamps (`last_login_at`, `last_seen_at`, `created_at`, `updated_at`).
+  - Indexes: `uq_users_email_lower` (unique on `lower(email)`), `ix_users_created_at_id` (composite index `(created_at, id)`), and `ix_users_full_name_trgm` (GIN trigram index on `full_name` using `gin_trgm_ops`).
+- **Processing & Flow:**
+  - Requests pass through the router and service layer, normalize inputs (such as `email`), validate roles and account status, execute queries via the repository/model layer against PostgreSQL, and shape safe responses.
+- **Expected Result:**
+  - Validated and persisted user records or profile data with predictable error handling, without exposing internal `id` values or `hashed_password` in external responses.
 
-## Rules & Edge Cases
-- **Case-insensitive email uniqueness:** Normalize/lowercase `email` before lookups and handle unique constraint conflicts on `uq_users_email_lower` cleanly.
-- **Enum changes:** Because `role` and `status` store `.value` strings in PostgreSQL enum types, adding or renaming enum members requires a coordinated Alembic migration.
-- **Account status & bans:** Restrict actions when `status` is not active, and handle `ban_reason` intentionally when suspending or restoring an account.
-- **Activity tracking (`last_seen_at`):** Do not update `last_seen_at` on every single high-frequency request; throttle or batch updates to avoid unnecessary write load on `users`.
-- **Sensitive fields & trigram index:** Never return `hashed_password` in schemas, and ensure the `pg_trgm` extension is enabled before applying migrations containing `ix_users_full_name_trgm`.
+## Notes & Rules & Edge Cases:
+- Normalize `email` (lowercase and trim) before lookups and handle duplicate email conflicts on `uq_users_email_lower`.
+- Restrict actions when account `status` is not active, and keep `ban_reason` aligned when blocking or restoring an account.
+- Throttle or batch `last_seen_at` updates instead of writing on every request to avoid excess write load on `users`.
+- Never return `hashed_password` in API responses.
+- Keep enum updates synchronized with Alembic migrations, and ensure `pg_trgm` is enabled in PostgreSQL before applying `ix_users_full_name_trgm`.
 
-## Decisions
+## Decisions:
 - **[2026-12-15]** Dual `id` and `public_id` identifiers on `User`
-- **Context:** Internal relational joins and cursor pagination benefit from compact integer keys, while public APIs should not expose sequential record counts or guessable IDs.
-- **Decision:** Keep sequential `id` as primary key alongside a non-null unique `public_id` (`UUID`).
-- **Alternatives:** Using only `id` exposes sequential identifiers externally; using `UUID` alone as primary key adds heavier index keys across foreign tables.
-- **Consequences:** Internal queries/joins can use `id`, while external contracts and references should map through `public_id`.
+  - **Context:** Internal relational joins and cursor pagination benefit from compact integer keys, while external APIs should not expose sequential IDs.
+  - **Decision:** Keep `id` as the internal primary key and use a unique `public_id` (`UUID`) for external contracts.
+  - **Alternatives:** Exposing sequential `id` values externally; using a `UUID` alone as primary key with heavier index keys on related tables.
+  - **Consequences:** Use `id` for internal joins and pagination, and map external references through `public_id`.
 
-- **[2026-12-15]** Case-insensitive email uniqueness and GIN trigram search on `full_name`
-- **Context:** Users may register or log in with mixed-case emails and search accounts by partial name matches.
-- **Decision:** Enforce uniqueness via `uq_users_email_lower` (`lower(email)`) and index `full_name` with a GIN `gin_trgm_ops` index.
-- **Alternatives:** Relying on a plain `unique=True` constraint on `email` allows case duplicates; standard B-tree indexes do not accelerate substring/trigram searches efficiently.
-- **Consequences:** Application code must normalize email casing consistently, and migrations must ensure `pg_trgm` is available in PostgreSQL.
+- **[2026-12-15]** Case-insensitive email uniqueness and trigram index on `full_name`
+  - **Context:** Users may enter emails with different casing and search profiles by partial name matches.
+  - **Decision:** Enforce case-insensitive uniqueness via `uq_users_email_lower` (`lower(email)`) and index `full_name` with a GIN `gin_trgm_ops` index.
+  - **Alternatives:** Relying on a plain `unique=True` constraint on `email` or standard B-tree indexes for substring/trigram lookups.
+  - **Consequences:** Normalize `email` consistently in application code and ensure `pg_trgm` is enabled before running migrations.

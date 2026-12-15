@@ -40,23 +40,49 @@ This file defines how documentation is organized and maintained across **BudgetA
 - **Root Cause:** Why it happened.
 - **Fix:** What solved it.
 
-## 4. Features docs
+## 4. Features development docs
 
 # Feature: <Feature Name>
 
 ## Overview
-Brief description of the feature, its scope, and its main flow.
+What the feature does, its scope, and the main flow.
 
-## Models, Endpoints & Flow
-Key tables, schemas, endpoints, or UI/data flows.
+## Technical essence of data:
+- **Data representation:** Description of the data, storage method, and source of the data.
+- **Processing & Flow:** Processing and transformation algorithm; which operations to perform.
+- **Expected Result:** Expected output, response shape, state changes, or side effects.
 
-## Rules & Edge Cases
-- Validation, permissions, or state constraints.
-- Error cases and fallback behavior.
+## Notes & Rules & Edge Cases:
+- Notes on behavior, conditions, and management.
+- Restricted rules, resources, or execution sequence.
+- Error cases, fallback behavior, pitfalls.
 
-## Decisions
+## Decisions:
 - **[YYYY-MM-DD]** Short Decision Title
-- **Context:** Why a decision was needed.
-- **Decision:** What was chosen.
-- **Alternatives:** What else was considered and why it was not chosen.
-- **Consequences:** Constraints or follow-up rules for the team.
+  - **Context:** Why a decision was needed.
+  - **Decision:** What was chosen.
+  - **Alternatives:** What else was considered and why it was not chosen.
+  - **Consequences:** Constraints or follow-up rules for the team.
+
+5. ## Tools choice docs
+   # <Tool / Component Name> — <Role in Project>
+
+  ## Overview
+  What this tool/component is and what role it plays in the project.
+
+  ## Why <Tool / Component Name>
+  - Key advantages and trade-offs specifically for this project's domain, workload, or stack.
+
+  ## Current Setup & Scope
+  - How it is run, configured, or integrated right now.
+  - What is already in place vs. what is planned or deferred.
+
+  ## Notes & Rules & Edge Cases
+  - Important operational constraints, conventions, or gotchas to watch out for.
+
+  ## Decisions
+  - **[Topic / YYYY-MM-DD]** Short Decision or Approach Title
+    - **Context:** Why a choice or rule was needed.
+    - **Decision:** What was chosen.
+    - **Alternatives:** What else was considered and why it was skipped.
+    - **Consequences:** Constraints or follow-up rules going forward.
