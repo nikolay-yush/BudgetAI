@@ -2,6 +2,8 @@
 
 This file defines how documentation is organized and maintained across **BudgetAI**.
 
+## ! Never put in docs:
+`Secrets, tokens, real user data, prod hosts/IPs!!!`
 
 ## 1. Where Docs Live ("Docs Near Code")
 

@@ -4,6 +4,12 @@ BudgetAI is a modern full-stack personal budgeting and financial management plat
 
 ## Architecture & Tech Stack
 
+**BudgetAI** is organized as a **monorepo** separating backend, frontend, infrastructure, and documentation into isolated top-level directories while sharing common root orchestration (`Makefile`, Docker Compose, and `docs/`).
+
+- **Backend (`backend/`):** Built with **FastAPI** using a **feature-based vertical architecture** (`router -> service -> repository -> model`), dependency injection, and explicit Pydantic schemas. Each business domain lives in its own self-contained feature module under `app/features/<feature>/` rather than grouping files globally by technical layer.
+
+- **Frontend (`frontend/`):** Built with **Nuxt 4 (Vue)** using a **domain- and page-oriented modular structure** (`app/pages/`, `app/components/`, `app/composables/`, `app/stores/`, `app/services/`) to keep UI views, state management, and API communication cleanly separated.
+
 - **Backend environment**
   - Core framework: FastAPI (Python)
   - ORM: SQLAlchemy (Async)
@@ -21,23 +27,36 @@ BudgetAI is a modern full-stack personal budgeting and financial management plat
   - Containers & orchestration: Docker Compose
   - Task runner: `Makefile`
 
-## Project map
+### Project Structure
 
 ```bash
 BudgetAI/
-├── backend/                  # FastAPI API, async SQLAlchemy models, Alembic migrations, Pytest suite
-│   ├── docs/                 # Backend feature specs, ADRs, and backend bug log
-│   ├── Dockerfile            # Backend container image definition
-│   └── .env.example          # Backend environment template
-├── frontend/                 # Nuxt / Vue client application
-│   ├── docs/                 # Frontend feature flows, ADRs, and frontend bug log
-│   ├── Dockerfile            # Frontend container image definition
-│   └── .env.example          # Frontend environment template
-├── docs/                     # Shared architecture, Git conventions, cross-service bug log
-├── docker-compose.yml        # Multi-container setup (backend, frontend, postgres, redis)
-├── .env.example              # Root environment template for Docker Compose
-├── Makefile                  # Unified commands for running, testing, linting, and cleanup
-└── README.md                 # Project overview, setup, and navigation
+├── backend/                  # FastAPI backend (feature-based vertical architecture)
+│   ├── alembic/              # Database schema migrations
+│   ├── app/
+│   │   ├── core/             # Config, DB engine/sessions, security, shared dependencies
+│   │   ├── features/         # Self-contained business domains (e.g. users/, auth/, wallets/)
+│   │   │   └── users/        # Example slice: router.py, service.py, repository.py, models.py, schemas.py, enums.py
+│   │   └── main.py           # FastAPI application entrypoint
+│   ├── tests/                # Pytest unit and integration tests
+│   ├── docs/                 # Backend feature specs, decisions, and troubleshooting
+│   ├── Dockerfile            # Build recipe for the backend container
+│   └── .env.example          # Sample env variables for the backend
+├── frontend/                 # Nuxt 4 / Vue client application (modular domain & UI structure)
+│   ├── app/
+│   │   ├── components/       # Reusable UI blocks and domain widgets (e.g. layout/, wallets/, transactions/)
+│   │   ├── composables/      # Reusable reactive logic and hooks (e.g. useAuth.ts, useApi.ts)
+│   │   ├── pages/            # File-based routes and views (e.g. index.vue, login.vue, wallets.vue)
+│   │   ├── services/         # Typed API client wrappers talking to FastAPI
+│   │   └── stores/           # Client-side state management (Pinia)
+│   ├── docs/                 # Frontend flows, decisions, and troubleshooting
+│   ├── Dockerfile            # Build recipe for the frontend container
+│   └── .env.example          # Sample env variables for the frontend
+├── docs/                     # Shared project-wide docs: architecture guide, Git rules, cross-service issues
+├── docker-compose.yml        # Runs the full stack together: backend, frontend, PostgreSQL, and Redis
+├── .env.example              # Sample root env variables for Docker Compose
+├── Makefile                  # Short commands for start/stop, migrations, tests, linters, and cleanup
+└── README.md                 # Entry point: quick overview, setup steps, and links across the repo
 ```
 
 ## Preparation

@@ -22,11 +22,14 @@ All operational tasks are executed from the repository root (`BudgetAI/`) via `M
 | `make db-shell` | Open an interactive `psql` session inside the PostgreSQL container |
 
 ### Testing & Code Quality
+
 | Command | Purpose |
 | :--- | :--- |
-| `make test` | Run the full `Pytest` test suite inside the backend container |
-| `make test-cov` | Run tests with a code coverage report |
-| `make lint` | Run linters and type checks (`ruff`, `mypy`) |
+| `make test` | Run backend and frontend test suites |
+| `make test-backend` | Run the `Pytest` test suite inside the backend container |
+| `make test-cov` | Run backend tests with a code coverage report |
+| `make test-frontend` | Run the frontend test suite |
+| `make lint` | Run linters and type checks (`ruff`, frontend checks) |
 | `make format` | Auto-format code across backend and frontend |
 
 ### Cleanup
