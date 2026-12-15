@@ -20,7 +20,7 @@
 | `refactor` | Code restructuring without behavior change | `refactor(backend/users): move password verification to service layer` |
 | `test`     | Adding or updating tests       | `test(backend/wallets): cover negative balance validation` |
 | `docs`     | Documentation updates          | `docs(docs/): update schema diagram and index notes` |
-| `chore`    | Tooling conf libs dependencies | `chore(infra/deps): upgrade fastapi and pydantic` |
+| `chore`    | Tooling conf libs dependencies | `chore(backend/): configured towl settings` |
 | `perf`     | Performance optimization       | `perf(backend/transactions): add composite index on user_id and created_at` |
 | `ci`       | CI/CD pipeline configuration   | `ci(infra/github): run pytest and ruff on pull requests` |
 | `build`    | Build system or external dependencies | `build(infra/docker): pin python and node base image versions` |
