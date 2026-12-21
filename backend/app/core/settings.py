@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class EnvironmentSettings(BaseModel):
-    ENV_STATE: str = "dev"
+    STATE: Literal["dev", "test", "prod"] = "dev"
     DEBUG: bool = False
 
 
