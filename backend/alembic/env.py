@@ -2,15 +2,14 @@
 import asyncio
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from alembic import context
 from app.db.postgres import models  # noqa: F401
 from app.db.postgres.base import Base
-from app.db.postgres.engine import database_url
-
+from app.db.postgres.engine import postgres_database_url
 
 config = context.config
 
@@ -25,7 +24,7 @@ def run_migrations_offline() -> None:
     """Run migrations without creating an engine."""
 
     context.configure(
-        url=database_url.render_as_string(hide_password=False),
+        url=postgres_database_url.render_as_string(hide_password=False),
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -53,14 +52,15 @@ async def run_async_migrations() -> None:
     """Create an async engine and run migrations."""
 
     connectable = create_async_engine(
-        database_url,
+        postgres_database_url,
         poolclass=pool.NullPool,
     )
 
-    async with connectable.connect() as connection:
-        await connection.run_sync(do_run_migrations)
-
-    await connectable.dispose()
+    try:
+        async with connectable.connect() as connection:
+            await connection.run_sync(do_run_migrations)
+    finally:
+        await connectable.dispose()
 
 
 def run_migrations_online() -> None:

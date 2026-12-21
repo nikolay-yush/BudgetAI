@@ -41,7 +41,7 @@ def get_log_level() -> int:
         "prod": logging.INFO,
     }
 
-    return levels[settings.env.ENV_STATE]
+    return levels[settings.env.STATE]
 
 
 def shutdown_logging() -> None:
@@ -77,7 +77,7 @@ def setup_logging() -> logging.Logger:
     app_logger = logging.getLogger("app")
 
     level = get_log_level()
-    env = settings.env.ENV_STATE
+    env = settings.env.STATE
 
     app_logger.setLevel(level)
     app_logger.propagate = False

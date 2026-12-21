@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core.settings import settings
 
-database_url = URL.create(
+postgres_database_url = URL.create(
     drivername="postgresql+asyncpg",
     username=settings.postgres.USER,
     password=settings.postgres.PASSWORD,
@@ -13,7 +13,7 @@ database_url = URL.create(
 )
 
 engine = create_async_engine(
-    database_url,
+    postgres_database_url,
     # Log all generated SQL statements (enable only for local debugging)
     echo=settings.env.DEBUG,
     # Number of persistent connections kept open in the pool
