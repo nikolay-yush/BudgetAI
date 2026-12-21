@@ -1,90 +1,103 @@
-# Documentation Guide
+# 📚 Documentation Guide
 
-This file defines how documentation is organized and maintained across **BudgetAI**.
+📝 This file defines rules how documentation is organized across *BudgetAI*.
 
-## ! Never put in docs:
-`Secrets, tokens, real user data, prod hosts/IPs!!!`
+## 🚨 Never do this in project:
+- *Revealing inside code or docs sensetive data(secrets, tokens, real user data, prod hosts/IPs)*
+- *Pulish sensetive date on public source like .env in github*
 
-## 1. Where Docs Live ("Docs Near Code")
+## Where docs live and how create new topic 
 
-*Use these placeholders in documentation guides to show where files belong without repeating every path by hand:*
-
-- **`<docs>`**: Documentation folder (`docs/`), either at the repository root or inside a layer (`<layer>/docs/`).
-- **`<layer>`**: Monorepo layer or service name (`backend`, `frontend`, `root`, `tg-bot`, `service`).
-- **`<scope-folder>`**: Subfolder for a specific feature, module, or topic within that scope (`users`, `auth`, `wallets`, `receipts`).
-- **`<assets>`**: stores text files, visual media for specific scope (screenshots, UI captures, exported diagrams, or sample images).
+- `<docs>` - root folder for all project parts.
+- <`tools`> - folder with main parts of projects (services,db`s, helpers, scripts...)
+- `<app>` - part of project such as `backend`, `frontend`, `root`, `tg-bot`, `service`.
+- `<module>`- subfolder for a specific <app><backend>(`users`, `auth`, `wallets`, `receipts`).
+- `<assets>` -folder for stores text files, visual media(screenshots, UI captures, exported diagrams).
 
 ### Examples
+  <docs>/<tools> ... - infrastructures services, libs, helpers 
+
+  <docs>/<app>/<module>/ - <module.md> - module functionality overview
+                         - <assets>
+                         - <troubleshooting.md> -problem areas, bugs and fixes, 
 
 - `docs/README.md` — documentation guide and conventions
 - `docs/backend/auth/auth.md` — backend feature guide, descriptions, and architectural decision history
-- `docs/backend/auth/troubleshooting.md` — backend bugs and fixes history for auth
 - `docs/frontend/troubleshooting.md` — frontend bugs and fixes history
 - `docs/backend/assets/diagram.png` — backend explanatory diagrams
 
 
-## 2. Assets: diagrams, media, files...
+## Module.md
+ 
+ A component of a program, such as a kernel, a feature, a file, etc.
 
-*Save in `docs/<layer>/<scope-folder>/<assets>` folders paths where this assets needed*
+📌 How fill module.md file
 
-  **Flows, ERDs, and sequence diagrams**
-  **Screenshots and exported graphics** 
-  **Specific files**
+  # <Name>
+    
+  ## 🎯 Short overview 
+    What is the module and what problem does it solve?
 
----
+  ## ⚙️ Technical overview
 
-## 3. Troubleshooting.md
+  - **Data representation:**
+    Description of data: model, structure, storage method, components...
+    
+  - **Processing flow:**
+    Description of the processing: implementation, algorithms, stages, important notes, and potential problem areas
 
-*Log real issues, root causes, and fixes discovered during development.*
+  - **Result:**
+    A brief summary of the entire processing 
 
-### [YYYY-MM-DD] [<layer>/<scope>] Short problem summary
-- **Symptom:** What error or unexpected behavior occurred.
-- **Root Cause:** Why it happened.
-- **Fix:** What solved it.
+  ## 📝 Notes (`fill if needed`)
 
-## 4. Features development docs
+    Notes on terms, rules, and observations 
 
-# Feature: <Feature Name>
+  ## 💡 Decisions
 
-## Overview
-What the feature does, its scope, and the main flow.
+    Importance:
+      🔴 - High - influence on architecture or behavior module
+      🟠 - Medium - modification of partial functionality
+      🔵 - Low - correction without radical changes
 
-## Technical essence of data:
-- **Data representation:** Description of the data, storage method, and source of the data.
-- **Processing & Flow:** Processing and transformation algorithm; which operations to perform.
-- **Expected Result:** Expected output, response shape, state changes, or side effects.
+    📌 How fill
+      [YYYY-MM-DD] <importance flag> short topic
+        what's troubling here
 
-## Notes & Rules & Edge Cases:
-- Notes on behavior, conditions, and management.
-- Restricted rules, resources, or execution sequence.
-- Error cases, fallback behavior, pitfalls.
 
-## Decisions:
-- **[YYYY-MM-DD]** Short Decision Title
-  - **Context:** Why a decision was needed.
-  - **Decision:** What was chosen.
-  - **Alternatives:** What else was considered and why it was not chosen.
-  - **Consequences:** Constraints or follow-up rules for the team.
 
-5. ## Tools choice docs
-   # <Tool / Component Name> — <Role in Project>
+## Troubleshooting.md `create file if needed`
 
-  ## Overview
-  What this tool/component is and what role it plays in the project.
+  Log real issues, root causes, and fixes discovered during development.
 
-  ## Why <Tool / Component Name>
-  - Key advantages and trade-offs specifically for this project's domain, workload, or stack.
+  Priority flags:
+    🟥 - Critical - Work is completely blocked. System outage, data breach, or revenue loss
+    🟧 - High - сore functionality is broken with no available workaround
+    🟨 - Medium - noticeable impact, but a workaround exists or only a subset of users is affected.
+    🟦 - Low - non-critical inconveniences UI glitches, cosmetic tweaks
 
-  ## Current Setup & Scope
-  - How it is run, configured, or integrated right now.
-  - What is already in place vs. what is planned or deferred.
+  📌 How fill troubleshooting.md
 
-  ## Notes & Rules & Edge Cases
-  - Important operational constraints, conventions, or gotchas to watch out for.
+   # [YYYY-MM-DD] <priority flag> Short problem summary
+   - **⚠️ Symptoms:**  
+    Type of error or unexpected behavior occurred.
+   
+   - **🔎 Root Cause:** 
+     Why it happened, the cause of the issue
+      
+   - **❤️‍🩹 Fix:** 
+    How solved it.
 
-  ## Decisions
-  - **[Topic / YYYY-MM-DD]** Short Decision or Approach Title
-    - **Context:** Why a choice or rule was needed.
-    - **Decision:** What was chosen.
-    - **Alternatives:** What else was considered and why it was skipped.
-    - **Consequences:** Constraints or follow-up rules going forward.
+## <Tools>
+  Folders containing root scripts, databases, and auxiliary functions...
+
+  📌 How fill tool file
+
+  # <Name>
+
+  # 🎯 Short overview
+    Purpose of the tool, and why it’s the best
+
+  # ⚙️ Technical overwiew
+    Description of the tool, conventions, commands, and its purpose
+  

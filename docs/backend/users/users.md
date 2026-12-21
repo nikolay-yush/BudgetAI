@@ -1,9 +1,10 @@
 # Feature: Users
 
-## Overview
+## Short overview
 Manages user accounts, profile data, verification status, access roles (`UserRole`), account lifecycle states (`UserStatus`), and basic activity timestamps in **BudgetAI**. Currently, the `users` table, `User` model, enums, and PostgreSQL indexes are implemented, while endpoints, schemas, and service/repository layers are still being built out.
 
-## Technical essence of data:
+## Technical overview
+
 - **Data representation:**
   - Stored in the `users` PostgreSQL table (`User` model in `app/features/users/models.py`, `eager_defaults = True`) with `UserRole` and `UserStatus` enums (`app/features/users/enums.py`, persisted as `.value`).
   - Key fields: `id` (internal primary key), `public_id` (unique `UUID` for external references), `email`, `hashed_password`, `full_name`, `avatar_key`, `email_verified`, `role`, `status`, `ban_reason`, and activity/audit timestamps (`last_login_at`, `last_seen_at`, `created_at`, `updated_at`).
@@ -13,7 +14,7 @@ Manages user accounts, profile data, verification status, access roles (`UserRol
 - **Expected Result:**
   - Validated and persisted user records or profile data with predictable error handling, without exposing internal `id` values or `hashed_password` in external responses.
 
-## Notes & Rules & Edge Cases:
+## Notes & Rules:
 - Normalize `email` (lowercase and trim) before lookups and handle duplicate email conflicts on `uq_users_email_lower`.
 - Restrict actions when account `status` is not active, and keep `ban_reason` aligned when blocking or restoring an account.
 - Throttle or batch `last_seen_at` updates instead of writing on every request to avoid excess write load on `users`.
