@@ -6,20 +6,18 @@ from fastapi import FastAPI
 from sqlalchemy import text
 
 from app.db.postgres.engine import engine
-from app.db.redis.connection import create_redis
+from app.db.redis.registry import create_redis_clients
 
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    redis = None
-
     logger.info("Application startup")
 
     try:
-        redis = create_redis()
-        app.state.redis = redis
+        # Initialize Redis clients.
+        app.state.redis_clients = create_redis_clients()
 
         # Check PostgreSQL connection.
         async with engine.connect() as connection:
@@ -27,10 +25,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
         logger.info("PostgreSQL connected successfully")
 
-        # Check Redis connection.
-        await redis.ping()
+        # Check Redis connections.
+        for name, redis in app.state.redis_clients.items():
+            await redis.ping()
+            logger.info("Redis '%s' connected successfully", name)
 
-        logger.info("Redis connected successfully")
         logger.info("Application started")
 
         yield
@@ -42,12 +41,15 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     finally:
         logger.info("Application shutting down")
 
-        if redis is not None:
+        for name, redis in app.state.redis_clients.items():
             try:
                 await redis.aclose()
-                logger.info("Redis connection closed")
+                logger.info("Redis '%s' connection closed", name)
             except Exception:
-                logger.exception("Failed to close Redis connection")
+                logger.exception(
+                    "Failed to close Redis '%s' connection",
+                    name,
+                )
 
         try:
             await engine.dispose()

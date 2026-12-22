@@ -4,8 +4,13 @@ from fastapi import Depends, Request
 from redis.asyncio import Redis
 
 
-async def get_redis(request: Request) -> Redis:
-    return request.app.state.redis
+def get_redis_client(name: str):
+    """Create a dependency for a named Redis client."""
+
+    async def dependency(request: Request) -> Redis:
+        return request.app.state.redis_clients[name]
+
+    return dependency
 
 
-RedisDependency = Annotated[Redis, Depends(get_redis)]
+AuthRedis = Annotated[Redis, Depends(get_redis_client("auth"))]
