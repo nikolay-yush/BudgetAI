@@ -5,6 +5,7 @@ from app.core.settings import settings
 pytest_plugins = [
     "tests.fixtures.apply_migrations",
     "tests.fixtures.postgres_session",
+    "tests.fixtures.redis",
     "tests.fixtures.lifespan",
     "tests.fixtures.client",
 ]

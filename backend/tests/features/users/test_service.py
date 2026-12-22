@@ -1,4 +1,3 @@
-
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
@@ -15,7 +14,6 @@ from app.features.users.exceptions import (
 )
 from app.features.users.schemas import UserUpdateData
 from app.features.users.services import UsersService
-
 
 # Helpers.
 

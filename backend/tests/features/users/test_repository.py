@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.features.users.enums import UserRole, UserStatus
 from app.features.users.repositories import UsersRepository
-from tests.factories.users import create_test_user
+from tests.factories.users import UserFactory
 
 
 @pytest.fixture
@@ -28,7 +28,7 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(users_repository)
+        user = await UserFactory.create_test_user(users_repository)
 
         result = await users_repository.get_user_by_id(user.id)
 
@@ -40,7 +40,7 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(users_repository)
+        user = await UserFactory.create_test_user(users_repository)
 
         result = await users_repository.get_user_by_public_id(
             user.public_id
@@ -54,7 +54,7 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(
+        user = await UserFactory.create_test_user(
             users_repository,
             email="Test@Example.com",
         )
@@ -86,7 +86,7 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(users_repository)
+        user = await UserFactory.create_test_user(users_repository)
 
         assert user.id is not None
         assert user.public_id is not None
@@ -101,13 +101,13 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        await create_test_user(
+        await UserFactory.create_test_user(
             users_repository,
             email="duplicate@example.com",
         )
 
         with pytest.raises(IntegrityError):
-            await create_test_user(
+            await UserFactory.create_test_user(
                 users_repository,
                 email="DUPLICATE@example.com",
             )
@@ -118,11 +118,11 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        await create_test_user(
+        await UserFactory.create_test_user(
             users_repository,
             email="first@example.com",
         )
-        await create_test_user(
+        await UserFactory.create_test_user(
             users_repository,
             email="second@example.com",
         )
@@ -136,11 +136,11 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(
+        user = await UserFactory.create_test_user(
             users_repository,
             email="target@example.com",
         )
-        await create_test_user(
+        await UserFactory.create_test_user(
             users_repository,
             email="other@example.com",
         )
@@ -156,12 +156,12 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(
+        user = await UserFactory.create_test_user(
             users_repository,
             email="john@example.com",
             full_name="John Smith",
         )
-        await create_test_user(
+        await UserFactory.create_test_user(
             users_repository,
             email="alice@example.com",
             full_name="Alice Brown",
@@ -178,12 +178,12 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(
+        user = await UserFactory.create_test_user(
             users_repository,
             email="admin@example.com",
             role=UserRole.ADMIN,
         )
-        await create_test_user(
+        await UserFactory.create_test_user(
             users_repository,
             email="regular@example.com",
         )
@@ -199,12 +199,12 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(
+        user = await UserFactory.create_test_user(
             users_repository,
             email="inactive@example.com",
             status=UserStatus.INACTIVE,
         )
-        await create_test_user(
+        await UserFactory.create_test_user(
             users_repository,
             email="active@example.com",
         )
@@ -220,12 +220,12 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(
+        user = await UserFactory.create_test_user(
             users_repository,
             email="verified@example.com",
             email_verified=True,
         )
-        await create_test_user(
+        await UserFactory.create_test_user(
             users_repository,
             email="unverified@example.com",
         )
@@ -241,7 +241,7 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(
+        user = await UserFactory.create_test_user(
             users_repository,
             email="date-filter@example.com",
         )
@@ -261,15 +261,15 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        await create_test_user(
+        await UserFactory.create_test_user(
             users_repository,
             email="first@example.com",
         )
-        await create_test_user(
+        await UserFactory.create_test_user(
             users_repository,
             email="second@example.com",
         )
-        await create_test_user(
+        await UserFactory.create_test_user(
             users_repository,
             email="third@example.com",
         )
@@ -287,7 +287,7 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(users_repository)
+        user = await UserFactory.create_test_user(users_repository)
 
         updated = await users_repository.update_user(
             user.id,
@@ -317,7 +317,7 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(users_repository)
+        user = await UserFactory.create_test_user(users_repository)
 
         updated = await users_repository.update_user_status(
             user.id,
@@ -332,7 +332,7 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(users_repository)
+        user = await UserFactory.create_test_user(users_repository)
 
         updated = await users_repository.update_user_status(
             user.id,
@@ -361,7 +361,7 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(users_repository)
+        user = await UserFactory.create_test_user(users_repository)
 
         result = await users_repository.update_user_last_login(user.id)
 
@@ -376,7 +376,7 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(users_repository)
+        user = await UserFactory.create_test_user(users_repository)
 
         result = await users_repository.update_user_last_seen(user.id)
 
@@ -401,7 +401,7 @@ class TestUsersRepository:
         self,
         users_repository: UsersRepository,
     ) -> None:
-        user = await create_test_user(users_repository)
+        user = await UserFactory.create_test_user(users_repository)
 
         deleted = await users_repository.delete_user(user.id)
 

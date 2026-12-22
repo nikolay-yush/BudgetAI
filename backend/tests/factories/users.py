@@ -5,21 +5,32 @@ from app.features.users.models import User
 from app.features.users.repositories import UsersRepository
 
 
-async def create_test_user(
-    repository: UsersRepository,
-    **overrides: Any,
-) -> User:
-    """Create a user with default test data."""
+class UserFactory:
 
-    data = {
-        "email": "test@example.com",
-        "hashed_password": "hashed_test_password",
-        "full_name": "Test User",
-        "email_verified": False,
-        "role": UserRole.USER,
-        "status": UserStatus.ACTIVE,
-    }
+    @staticmethod
+    async def create_test_user(
+        repository: UsersRepository,
+        **overrides: Any,
+    ) -> User:
+        """Create a user with default test data."""
 
-    data.update(overrides)
+        data = {
+            "email": "test@example.com",
+            "hashed_password": "hashed_test_password",
+            "full_name": "Test User",
+            "email_verified": False,
+            "role": UserRole.USER,
+            "status": UserStatus.ACTIVE,
+        }
 
-    return await repository.create_user(data)
+        data.update(overrides)
+
+        return await repository.create_user(data)
+
+    @staticmethod
+    def get_user_test_model(**kwargs) -> User:
+        """Build User model without database."""
+
+        return User(
+            **UserFactory.create_test_user(**kwargs),
+        )
