@@ -1,27 +1,32 @@
 # Redis
 
-# 🎯 Short overview
+## 🎯 Short overview
 
-In-memory data store for **BudgetAI** handling short-lived authentication and security state, rate limiting, caching, and lightweight background coordination alongside PostgreSQL.
+In-memory data store used by **BudgetAI** for temporary authentication state, rate limiting, caching, and lightweight background coordination.
 
-**What problems it solves:**
-* **High write/read churn:** Keeps ephemeral counters, token tracking, and caches off PostgreSQL disk tables.
-* **Abuse & auth pressure:** Absorbs rate limiting and refresh-token revocation checks without extra DB load.
-* **Latency bottlenecks:** Speeds up repeated analytics aggregations and throttled activity updates.
-* **Simple local orchestration:** Runs as a lightweight Docker service alongside PostgreSQL via the root `Makefile`.
+Keeps short-lived and frequently updated data outside PostgreSQL, using native TTL expiration.
 
-**Why it beats alternatives (for this role):**
-Compared to putting rate limits, revocation state, or caches in PostgreSQL tables, Redis delivers sub-millisecond operations, native TTL expiration, and clean separation between derived state and relational data.
+## ⚙️ Technical overview
 
-# ⚙️ Technical overview
+- **Connection factory (`connection.py`):** Creates asynchronous Redis clients using application settings. Supports selecting a specific Redis DB index.
+- **Client registry (`registry.py`):** Creates and registers named Redis clients (e.g. `auth`, `presence`).
+- **Dependencies (`dependencies.py`):** Provides access to registered clients through FastAPI dependencies.
+- **Application lifecycle (`lifespan`):** Creates clients at startup, stores them in `app.state.redis_clients`, checks connectivity, and closes them at shutdown.
 
-### Current Setup & Scope
-* **In place now:**
-  * Containerized service in the project stack, managed from the repository root (`Makefile`).
-  * Targeted at auth session/token state, rate limits, short-lived analytics/AI result caching, and background job queues.
-* **Deferred parts:** Concrete key naming conventions, TTLs, and queue/cache integration details will be added as auth, analytics, and receipt-processing modules land.
+### Client access flow
 
-### Rules & Edge Cases
-* **Source of truth:** Treat Redis as ephemeral or derived state—never as the primary store for persistent financial or user records.
-* **Expiration:** Set explicit TTLs on temporary keys so stale entries cannot accumulate.
-* **Degraded mode:** Handle cache misses and transient Redis unavailability gracefully on non-critical paths.
+1. `registry.py` creates Redis clients.
+2. `lifespan` stores them in `app.state.redis_clients`.
+3. `dependencies.py` retrieves the required client using `request.app.state.redis_clients`.
+4. Routers receive clients through `Depends` and pass them to services via constructors.
+
+Each client is created once and reused. Services do not create or manage Redis connections themselves.
+
+## 📝 Notes
+
+- **Data ownership:** Redis stores ephemeral or derived data; PostgreSQL remains the source of truth for persistent user and financial records.
+- **Expiration:** Temporary keys must have explicit TTLs.
+- **Database separation:** Different Redis DB indexes are accessed through separately registered clients.
+- **Client reuse:** Use existing registered clients instead of creating new connections for individual operations.
+- **Degraded mode:** Non-critical cache operations should handle misses and temporary Redis unavailability gracefully.
+- **Future integrations:** Key naming conventions, TTL policies, caching, and queue configuration will be documented as corresponding features are implemented.

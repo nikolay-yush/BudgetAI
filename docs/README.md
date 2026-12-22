@@ -95,9 +95,11 @@
 
   # <Name>
 
-  # 🎯 Short overview
+  ## 🎯 Short overview
     Purpose of the tool, and why it’s the best
 
-  # ⚙️ Technical overwiew
+  ## ⚙️ Technical overwiew
     Description of the tool, conventions, commands, and its purpose
-  
+
+   ## 📝 Notes (`fill if needed`)
+    Notes on the features of the tools operation and settings
