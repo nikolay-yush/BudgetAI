@@ -8,7 +8,7 @@ dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "email-validator>=2.4.0",
-    "fastapi[standard]>=0.165.0",
+    "fastapi[standard]>=0.169.1",
     "pydantic-settings>=2.16.3",
     "redis>=8.2.0",
     "sqlalchemy[asyncio]>=2.1.10",
@@ -34,8 +34,10 @@ select = ["E", "F", "I"]
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
 
+
 [tool.taskipy.tasks]
 ruff-format = "ruff check --fix . && ruff format ."
+feature = "python -m app.scripts.create_new_feature"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
