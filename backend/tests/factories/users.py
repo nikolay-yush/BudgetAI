@@ -19,6 +19,8 @@ class UserFactory:
             "hashed_password": "hashed_test_password",
             "full_name": "Test User",
             "email_verified": False,
+            "recovery_email": None,
+            "recovery_email_verified": False,
             "role": UserRole.USER,
             "status": UserStatus.ACTIVE,
         }

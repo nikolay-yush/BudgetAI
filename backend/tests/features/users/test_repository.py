@@ -417,3 +417,26 @@ class TestUsersRepository:
         result = await users_repository.delete_user(999999)
 
         assert result is None
+
+
+    async def test_create_user_with_verified_recovery_email(
+        self,
+        users_repository: UsersRepository,
+    ) -> None:
+        user = await UserFactory.create_test_user(
+            users_repository,
+            recovery_email="recovery@example.com",
+            recovery_email_verified=True,
+        )
+
+        assert user.recovery_email == "recovery@example.com"
+        assert user.recovery_email_verified is True
+
+    async def test_create_user_without_recovery_email(
+        self,
+        users_repository: UsersRepository,
+    ) -> None:
+        user = await UserFactory.create_test_user(users_repository)
+
+        assert user.recovery_email is None
+        assert user.recovery_email_verified is False
