@@ -255,7 +255,7 @@ Provides secure authentication, authorization support, and session management fo
 Importance:
 🔴 High — architecture or behavior  
 🟠 Medium — modification of partial functionality  
-🔵 Low — correction without radical changes
+🟢 Low — correction without radical changes
 
 ### Decisions
 
@@ -320,6 +320,41 @@ Importance:
   - Context: Authentication endpoints are exposed to brute-force and automated abuse.
   - Decision: Use Redis for rate limits and temporary counters.
   - Consequences: No separate login-attempt database model is needed initially.
+
+- **[2026-12-22] 🟠 MFA, passkeys, and age restrictions postponed**
+  - Context: Avoid unnecessary complexity and personal-data collection before requirements exist.
+  - Decision: Keep these capabilities outside the first Auth implementation.
+  - Consequences: The architecture should remain extensible for future additions.
+  
+- **[2026-12-29] 🟢 Auth repositories completed**
+  - Context: Core authentication persistence implemented and tested.
+  - Decision: Complete repository coverage, including rollback and concurrent refresh-token rotation.
+  - Consequences: Proceed to Auth schemas and services.
+
+- **[2026-12-29] 🟢 Refresh token rotation and storage**
+  - Context: Protect refresh tokens against theft, replay, and concurrent rotation.
+  - Decision: Store only SHA-256 token hashes. Rotate tokens atomically within a single transaction.
+  - Consequences: Reuse detection must revoke the affected authentication session.
+
+- **[2026-12-29] 🟢 Authentication session management**
+  - Context: Support multiple devices and independent session control.
+  - Decision: Manage authenticated devices through separate `AuthSession` records. Support single-session and all-session revocation.
+  - Consequences: Validate user status during login and refresh operations.
+
+- **[2026-12-29] 🟢 Cookie-based refresh tokens**
+  - Context: Reduce exposure of long-lived authentication credentials.
+  - Decision: Transmit refresh tokens through `HttpOnly` cookies with `Secure` in production and `SameSite=Lax`. Apply CSRF and Origin protection.
+  - Consequences: Access tokens remain in frontend memory rather than persistent browser storage.
+
+- **[2026-12-29] 🟢 Temporary verification codes**
+  - Context: Avoid storing short-lived verification and recovery credentials in PostgreSQL.
+  - Decision: Store temporary email verification and password recovery codes in Redis with expiration and attempt limits.
+  - Consequences: Implement rate limiting and protection against brute-force attempts.
+
+- **[2026-12-29] 🟢 Recovery email optional**
+  - Context: Provide an additional account recovery method without making registration unnecessarily complicated.
+  - Decision: Recovery email is optional during registration.
+  - Consequences: Encourage users to add and verify a recovery email later.
 
 - **[2026-12-22] 🟠 MFA, passkeys, and age restrictions postponed**
   - Context: Avoid unnecessary complexity and personal-data collection before requirements exist.
