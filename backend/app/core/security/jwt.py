@@ -69,7 +69,7 @@ def create_access_token(
     # and the explicitly configured algorithm.
     return jwt.encode(
         payload,
-        settings.jwt.SECRET_KEY,
+        settings.jwt.SECRET_KEY.get_secret_value(),
         algorithm=settings.jwt.ALGORITHM,
     )
 
@@ -84,7 +84,7 @@ def decode_access_token(
         # audience, and required claims.
         payload = jwt.decode(
             token,
-            settings.jwt.SECRET_KEY,
+            settings.jwt.SECRET_KEY.get_secret_value(),
             algorithms=[settings.jwt.ALGORITHM],
             issuer=settings.jwt.ISSUER,
             audience=settings.jwt.AUDIENCE,

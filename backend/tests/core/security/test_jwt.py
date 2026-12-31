@@ -67,7 +67,7 @@ def test_access_token_contains_required_claims(
 
     payload = jwt.decode(
         access_token,
-        settings.jwt.SECRET_KEY,
+        settings.jwt.SECRET_KEY.get_secret_value(),
         algorithms=[settings.jwt.ALGORITHM],
         issuer=settings.jwt.ISSUER,
         audience=settings.jwt.AUDIENCE,
@@ -90,7 +90,7 @@ def test_access_token_expiration(
 
     payload = jwt.decode(
         access_token,
-        settings.jwt.SECRET_KEY,
+        settings.jwt.SECRET_KEY.get_secret_value(),
         algorithms=[settings.jwt.ALGORITHM],
         issuer=settings.jwt.ISSUER,
         audience=settings.jwt.AUDIENCE,
@@ -121,7 +121,7 @@ def test_decode_access_token_rejects_invalid_signature(
     invalid_token = jwt.encode(
         jwt.decode(
             access_token,
-            settings.jwt.SECRET_KEY,
+            settings.jwt.SECRET_KEY.get_secret_value(),
             algorithms=[settings.jwt.ALGORITHM],
             options={
                 "verify_exp": False,
@@ -154,7 +154,7 @@ def test_decode_access_token_rejects_expired_token() -> None:
 
     expired_token = jwt.encode(
         payload,
-        settings.jwt.SECRET_KEY,
+        settings.jwt.SECRET_KEY.get_secret_value(),
         algorithm=settings.jwt.ALGORITHM,
     )
 
@@ -177,7 +177,7 @@ def test_decode_access_token_rejects_wrong_type() -> None:
 
     token = jwt.encode(
         payload,
-        settings.jwt.SECRET_KEY,
+        settings.jwt.SECRET_KEY.get_secret_value(),
         algorithm=settings.jwt.ALGORITHM,
     )
 
