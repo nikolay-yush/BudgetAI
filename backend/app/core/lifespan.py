@@ -5,6 +5,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from app.core.email.client import MailClient
+from app.core.settings import settings
 from app.db.postgres.engine import engine
 from app.db.redis.registry import create_redis_clients
 
@@ -15,9 +17,14 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logger.info("Application startup")
 
+    app.state.redis_clients = {}
+
     try:
         # Initialize Redis clients.
         app.state.redis_clients = create_redis_clients()
+
+        # Initialize mail client.
+        app.state.mail_client = MailClient(settings.gmail)
 
         # Check PostgreSQL connection.
         async with engine.connect() as connection:
