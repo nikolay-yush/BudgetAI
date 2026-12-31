@@ -13,7 +13,7 @@ def create_redis(db_index: int | None = None) -> Redis:
         # Logical database index (0-15) within the same Redis instance
         db=db_index if db_index is not None else settings.redis.DB_INDEX,
         # Authentication password if configured (or None for local dev without auth)
-        password=settings.redis.PASSWORD,
+        password=settings.redis.PASSWORD.get_secret_value(),
         # Decode responses from bytes to UTF-8 strings automatically
         decode_responses=True,
         # Max seconds to wait when establishing a new TCP connection

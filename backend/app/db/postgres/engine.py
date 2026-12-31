@@ -6,7 +6,7 @@ from app.core.settings import settings
 postgres_database_url = URL.create(
     drivername="postgresql+asyncpg",
     username=settings.postgres.USER,
-    password=settings.postgres.PASSWORD,
+    password=settings.postgres.PASSWORD.get_secret_value(),
     host=settings.postgres.HOST,
     port=settings.postgres.PORT,
     database=settings.postgres.DB_NAME,
