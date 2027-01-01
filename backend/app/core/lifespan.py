@@ -9,6 +9,8 @@ from app.core.email.client import MailClient
 from app.core.settings import settings
 from app.db.postgres.engine import engine
 from app.db.redis.registry import create_redis_clients
+from app.core.tasks.broker import broker
+
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +41,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
         logger.info("Application started")
 
+        # Start Taskiq broker.
+        await broker.startup()
+        logger.info("Taskiq broker started")
+
+
         yield
 
     except Exception:
@@ -63,5 +70,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             logger.info("PostgreSQL engine disposed")
         except Exception:
             logger.exception("Failed to dispose PostgreSQL engine")
+
+        await broker.shutdown()
+        logger.info("Taskiq broker shut down")
 
         logger.info("Application resources closed")

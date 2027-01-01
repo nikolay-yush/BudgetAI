@@ -106,6 +106,8 @@ class LoggerSettings(BaseModel):
     MAX_BYTES: int = 5 * 1024 * 1024
     BACKUP_COUNT: int = 4
 
+class TaskiqSettings(BaseModel):
+    TASKS_REDIS_DB: int = 3
 
 class Settings(BaseSettings):
     env: EnvironmentSettings
@@ -116,7 +118,8 @@ class Settings(BaseSettings):
     gmail: GmailSettings
     frontend: FrontendSettings
     logger: LoggerSettings
-
+    taskiq: TaskiqSettings
+    
     model_config = SettingsConfigDict(
         env_file=f".env.{os.getenv('ENV_STATE', 'dev')}",
         env_file_encoding="utf-8",

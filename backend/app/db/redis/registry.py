@@ -8,4 +8,5 @@ def create_redis_clients() -> dict[str, Redis]:
 
     return {
         "auth": create_redis(db_index=1),
+
     }
