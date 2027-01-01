@@ -24,7 +24,7 @@ class AuthSchema(BaseModel):
 
     model_config = ConfigDict(
         extra="forbid",
-        str_strip_whitespace=True,
+        str_strip_whitespace=False,
     )
 
 
@@ -85,6 +85,10 @@ class RegisterRequest(AuthSchema):
     def validate_full_name(cls, value: str | None) -> str | None:
         if value is not None:
             value = value.strip()
+
+            if not value:
+                raise ValueError("Full name cannot be empty")
+
             validate_control_characters(value)
 
         return value
@@ -92,7 +96,9 @@ class RegisterRequest(AuthSchema):
     @model_validator(mode="after")
     def validate_emails(self):
         if self.recovery_email == self.email:
-            raise ValueError("Recovery email must differ from account email")
+            raise ValueError(
+                "Recovery email must differ from account email"
+            )
 
         return self
 
@@ -118,6 +124,11 @@ class LoginRequest(AuthSchema):
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
         return str(value).strip().lower()
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: str) -> str:
+        return validate_control_characters(value)
 
 
 class LoginResponse(AuthSchema):
@@ -167,6 +178,8 @@ class LogoutAllResponse(AuthSchema):
 class AuthUserRead(AuthSchema):
     """Safe authenticated user representation."""
 
+    model_config = ConfigDict(from_attributes=True)
+
     public_id: UUID
     email: EmailStr
     full_name: str | None
@@ -210,6 +223,38 @@ class EmailVerificationResendRequest(AuthSchema):
 
 class EmailVerificationResendResponse(AuthSchema):
     """Email verification resend result."""
+
+    message: str
+
+
+# ---------------------------------------------------------------------------
+# Password management
+# ---------------------------------------------------------------------------
+
+
+class ChangePasswordRequest(AuthSchema):
+    """Change authenticated user's password."""
+
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)
+
+    @field_validator("current_password", "new_password")
+    @classmethod
+    def validate_passwords(cls, value: str) -> str:
+        return validate_control_characters(value)
+
+    @model_validator(mode="after")
+    def validate_new_password(self):
+        if self.current_password == self.new_password:
+            raise ValueError(
+                "New password must differ from current password"
+            )
+
+        return self
+
+
+class ChangePasswordResponse(AuthSchema):
+    """Password change result."""
 
     message: str
 
@@ -268,6 +313,8 @@ class PasswordResetConfirmResponse(AuthSchema):
 class AuthSessionRead(AuthSchema):
     """Safe representation of an authenticated session."""
 
+    model_config = ConfigDict(from_attributes=True)
+
     public_id: UUID
     ip_address: str | None
     user_agent: str | None
@@ -278,11 +325,6 @@ class AuthSessionRead(AuthSchema):
 
     revoked_at: datetime | None
     revoke_reason: str | None
-
-    model_config = ConfigDict(
-        extra="forbid",
-        from_attributes=True,
-    )
 
     @field_validator(
         "created_at",
