@@ -7,10 +7,9 @@ from sqlalchemy import text
 
 from app.core.email.client import MailClient
 from app.core.settings import settings
+from app.core.tasks.broker import broker
 from app.db.postgres.engine import engine
 from app.db.redis.registry import create_redis_clients
-from app.core.tasks.broker import broker
-
 
 logger = logging.getLogger(__name__)
 

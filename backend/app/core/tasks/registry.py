@@ -1,0 +1,1 @@
+from app.features.notifications import tasks as notifications_tasks
