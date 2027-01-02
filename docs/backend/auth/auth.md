@@ -360,3 +360,13 @@ Importance:
   - Context: Avoid unnecessary complexity and personal-data collection before requirements exist.
   - Decision: Keep these capabilities outside the first Auth implementation.
   - Consequences: The architecture should remain extensible for future additions.
+  
+- **[2027-01-02] 🟢 Refresh-token persistence and rotation hardened**
+  - Context: Strengthen refresh-token lifecycle management and prevent inconsistent token states within an authentication session.
+  - Decision:
+    - Add `revoke_reason` to refresh tokens to record why a token was revoked.
+    - Enforce a maximum of one active refresh token per session using a partial unique index.
+    - Record `rotated` as the revocation reason when rotating a refresh token.
+    - Persist revocation reasons when revoking individual tokens or all tokens belonging to a session.
+    - Extend integration tests to cover these constraints and lifecycle scenarios.
+  - Consequences: Refresh-token state is more consistent, revocation is auditable, and duplicate active tokens within a session are prevented at the database level.

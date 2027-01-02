@@ -148,6 +148,26 @@ class AuthSessionsRepository:
         result = await self._db.scalars(query)
 
         return result.one_or_none() is not None
+    
+    async def get_active_session_for_update(
+        self,
+        session_id: int,
+    ) -> AuthSession | None:
+        """Get and lock an active session for update."""
+
+        query = (
+            select(AuthSession)
+            .where(
+                AuthSession.id == session_id,
+                AuthSession.revoked_at.is_(None),
+                AuthSession.expires_at > datetime.now(UTC),
+            )
+            .with_for_update()
+        )
+
+        result = await self._db.execute(query)
+
+        return result.scalar_one_or_none()
 
 
 class RefreshTokensRepository:
@@ -219,7 +239,10 @@ class RefreshTokensRepository:
                 RefreshToken.revoked_at.is_(None),
                 RefreshToken.expires_at > now,
             )
-            .values(revoked_at=now)
+            .values(
+                revoked_at=now,
+                revoke_reason="rotated",
+            )
             .returning(RefreshToken)
             .execution_options(populate_existing=True)
         )
@@ -250,6 +273,7 @@ class RefreshTokensRepository:
     async def revoke_token(
         self,
         token_id: int,
+        reason: str,
     ) -> bool:
         """Revoke an active refresh token."""
 
@@ -259,7 +283,10 @@ class RefreshTokensRepository:
                 RefreshToken.id == token_id,
                 RefreshToken.revoked_at.is_(None),
             )
-            .values(revoked_at=datetime.now(UTC))
+            .values(
+                revoked_at=datetime.now(UTC),
+                revoke_reason=reason
+            )
             .returning(RefreshToken)
             .execution_options(populate_existing=True)
         )
@@ -271,6 +298,7 @@ class RefreshTokensRepository:
     async def revoke_session_tokens(
         self,
         session_id: int,
+        reason: str,
     ) -> int:
         """Revoke all active refresh tokens belonging to a session."""
 
@@ -280,7 +308,10 @@ class RefreshTokensRepository:
                 RefreshToken.session_id == session_id,
                 RefreshToken.revoked_at.is_(None),
             )
-            .values(revoked_at=datetime.now(UTC))
+            .values(
+                revoked_at=datetime.now(UTC),
+                revoke_reason=reason
+            )
             .returning(RefreshToken)
             .execution_options(populate_existing=True)
         )
@@ -288,3 +319,4 @@ class RefreshTokensRepository:
         result = await self._db.scalars(query)
 
         return len(result.all())
+

@@ -123,6 +123,11 @@ class RefreshToken(Base):
         DateTime(timezone=True),
         nullable=False,
     )
+    
+    revoke_reason: Mapped[str | None] = mapped_column(
+        String(64),
+        nullable=True,
+    )
 
     revoked_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
@@ -153,5 +158,11 @@ class RefreshToken(Base):
             "replaced_by_id",
             unique=True,
             postgresql_where=text("replaced_by_id IS NOT NULL"),
+        ),
+        Index(
+            "uq_refresh_tokens_active_session",
+            "session_id",
+            unique=True,
+            postgresql_where=text("revoked_at IS NULL"),
         ),
     )
