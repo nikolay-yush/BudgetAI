@@ -26,7 +26,7 @@ async def taskiq_worker() -> AsyncGenerator[None, None]:
             "taskiq",
             "worker",
             "app.core.tasks.worker:broker",
-            "tests.core.tasks.test_broker",
+            "tests.core.tasks.integration.test_broker",
             "tests.features.notifications.integration.worker_tasks",
             "--workers",
             "1",
