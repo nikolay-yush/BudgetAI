@@ -38,7 +38,7 @@ class UsersRepository:
         conditions = []
 
         if filters.get("email") is not None:
-            conditions.append(func.lower(User.email) == str(filters["email"]).lower())
+            conditions.append(func.lower(User.email) == str(filters["email"]).strip().lower())
 
         if filters.get("full_name") is not None:
             conditions.append(
@@ -85,12 +85,16 @@ class UsersRepository:
         total = await self._db.scalar(count_query)
 
         # Retrieve paginated users.
+        skip = max(filters.get("skip") or 0, 0)
+        limit = filters.get("limit")
+        limit = 100 if limit is None else min(max(limit, 0), 100)
+
         users_query = (
             select(User)
             .where(*conditions)
             .order_by(User.created_at.desc(), User.id.desc())
-            .offset(filters.get("skip", 0))
-            .limit(filters.get("limit", 100))
+            .offset(skip)
+            .limit(limit)
         )
 
         result = await self._db.execute(users_query)
@@ -143,11 +147,13 @@ class UsersRepository:
                 last_login_at=func.now(),
                 updated_at=User.updated_at,
             )
+            .returning(User)
+            .execution_options(populate_existing=True)
         )
 
-        result = await self._db.execute(query)
+        result = await self._db.scalars(query)
 
-        return result.rowcount > 0
+        return result.one_or_none() is not None
 
     async def update_user_last_seen(self, user_id: int) -> bool:
         query = (
@@ -157,11 +163,13 @@ class UsersRepository:
                 last_seen_at=func.now(),
                 updated_at=User.updated_at,
             )
+            .returning(User)
+            .execution_options(populate_existing=True)
         )
 
-        result = await self._db.execute(query)
+        result = await self._db.scalars(query)
 
-        return result.rowcount > 0
+        return result.one_or_none() is not None
 
     async def update_user_status(
         self,

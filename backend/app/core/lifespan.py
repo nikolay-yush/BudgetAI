@@ -5,6 +5,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from app.core.email.client import MailClient
+from app.core.settings import settings
+from app.core.tasks.broker import broker
 from app.db.postgres.engine import engine
 from app.db.redis.registry import create_redis_clients
 
@@ -15,9 +18,14 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logger.info("Application startup")
 
+    app.state.redis_clients = {}
+
     try:
         # Initialize Redis clients.
         app.state.redis_clients = create_redis_clients()
+
+        # Initialize mail client.
+        app.state.mail_client = MailClient(settings.gmail)
 
         # Check PostgreSQL connection.
         async with engine.connect() as connection:
@@ -31,6 +39,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             logger.info("Redis '%s' connected successfully", name)
 
         logger.info("Application started")
+
+        # Start Taskiq broker.
+        await broker.startup()
+        logger.info("Taskiq broker started")
+
 
         yield
 
@@ -56,5 +69,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             logger.info("PostgreSQL engine disposed")
         except Exception:
             logger.exception("Failed to dispose PostgreSQL engine")
+
+        await broker.shutdown()
+        logger.info("Taskiq broker shut down")
 
         logger.info("Application resources closed")

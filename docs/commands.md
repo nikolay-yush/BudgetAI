@@ -1,39 +1,50 @@
-## Project Management Commands (`Makefile`)
+# Project Management Commands
 
-All operational tasks are executed from the repository root (`BudgetAI/`) via `Makefile`.
+Run `make` commands from the repository root (`BudgetAI/`).
+Without `make`, go into the target directory and call `uv` or `npm` directly.
 
-### Stack & Containers
-| Command | Purpose |
-| :--- | :--- |
-| `make up` | Build and start all containers (`PostgreSQL`, `Redis`, `backend`, `frontend`) in detached mode |
-| `make down` | Stop and remove containers while preserving database volumes |
-| `make restart` | Restart all running services |
-| `make logs` | Follow live combined logs across all containers |
-| `make logs-back` | Follow live logs for the `backend` service only |
-| `make logs-front` | Follow live logs for the `frontend` service only |
-| `make ps` | Check container status and healthchecks |
+## Project
 
-### Database & Migrations
-| Command | Purpose |
-| :--- | :--- |
-| `make migrate` | Apply all pending Alembic migrations (`alembic upgrade head`) |
-| `make migration msg="..."` | Generate a new Alembic migration from SQLAlchemy models |
-| `make downgrade` | Roll back the last applied database migration |
-| `make db-shell` | Open an interactive `psql` session inside the PostgreSQL container |
+* `make help` — Show available targets
+* `make dev` — Start backend and frontend dev workflows in parallel
 
-### Testing & Code Quality
+## Backend (`backend/`, `uv`)
 
-| Command | Purpose |
-| :--- | :--- |
-| `make test` | Run backend and frontend test suites |
-| `make test-backend` | Run the `Pytest` test suite inside the backend container |
-| `make test-cov` | Run backend tests with a code coverage report |
-| `make test-frontend` | Run the frontend test suite |
-| `make lint` | Run linters and type checks (`ruff`, frontend checks) |
-| `make format` | Auto-format code across backend and frontend |
+* `make back-up` — Start PostgreSQL and Redis, then run FastAPI locally
+* `cd backend && uv sync` — Install dependencies and sync the environment
+* `cd backend && uv run alembic upgrade head` — Apply database migrations
+* `cd backend && uv run pytest` — Run unit and integration tests
+* `cd backend && uv run ruff check .` — Check code style and lint rules
 
-### Cleanup
-| Command | Purpose |
-| :--- | :--- |
-| `make clean` | Stop containers and remove unused images, networks, and build cache |
-| `make reset-db` | Destroy database volumes, recreate containers, and re-run migrations (destroys local data) |
+## Frontend (`frontend/`, `npm`)
+
+* `make front-up` — Run Nuxt in dev mode
+* `cd frontend && npm install` — Install dependencies
+* `cd frontend && npm run build` — Build the production bundle
+* `cd frontend && npm run lint` — Run linting
+
+## PostgreSQL
+
+* `make pg-up` — Start and wait until ready
+* `make pg-down` — Stop
+* `make pg-restart` — Restart
+* `make pg-recreate` — Force-recreate the container
+* `make pg-logs` — Stream logs
+
+## Redis
+
+* `make redis-up` — Start and wait until ready
+* `make redis-down` — Stop
+* `make redis-restart` — Restart
+* `make redis-recreate` — Force-recreate the container
+* `make redis-logs` — Stream logs
+
+## Test Infrastructure
+
+Test PostgreSQL and Redis.
+
+* `make test-db-up` — Start and wait until ready
+* `make test-db-down` — Remove containers, keep volumes
+* `make test-db-restart` — Restart
+* `make test-db-reset` — Remove containers **and delete volumes (test data is lost)**
+* `make test-db-logs` — Stream logs

@@ -1,7 +1,7 @@
 import os
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,7 +30,7 @@ class PostgresSettings(BaseModel):
     HOST: str
     PORT: int = 5432
     USER: str
-    PASSWORD: str
+    PASSWORD: SecretStr
     DB_NAME: str
 
     @property
@@ -42,7 +42,7 @@ class RedisSettings(BaseModel):
     HOST: str = "localhost"
     PORT: int = 6379
     DB_INDEX: int = 0
-    PASSWORD: str
+    PASSWORD: SecretStr
 
     @property
     def URL(self) -> str:
@@ -50,24 +50,41 @@ class RedisSettings(BaseModel):
 
 
 class JWTSettings(BaseModel):
-    SECRET_KEY: str
-    ALGORITHM: str = "HS256"
+    SECRET_KEY: SecretStr
+    ALGORITHM: Literal["HS256"] = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
+    ISSUER: str = "BudgetAI"
+    AUDIENCE: str = "BudgetAI API"
 
 
 class GmailSettings(BaseModel):
     USERNAME: str
-    PASSWORD: str
+    PASSWORD: SecretStr
 
     FROM: str
-    FROM_NAME: str
+    FROM_NAME: str = "BudgetAI"
 
-    PORT: int
-    SERVER: str
+    SERVER: str = "smtp.gmail.com"
+    PORT: int = 587
 
     STARTTLS: bool = True
     SSL_TLS: bool = False
+
+    @model_validator(mode="after")
+    def validate_tls_configuration(self) -> "GmailSettings":
+        if self.STARTTLS and self.SSL_TLS:
+            raise ValueError(
+                "STARTTLS and SSL_TLS cannot both be enabled."
+            )
+
+        if not self.STARTTLS and not self.SSL_TLS:
+            raise ValueError(
+                "Either STARTTLS or SSL_TLS must be enabled."
+            )
+
+        return self
+
 
 
 class FrontendSettings(BaseModel):
@@ -89,6 +106,8 @@ class LoggerSettings(BaseModel):
     MAX_BYTES: int = 5 * 1024 * 1024
     BACKUP_COUNT: int = 4
 
+class TaskiqSettings(BaseModel):
+    TASKS_REDIS_DB: int = 3
 
 class Settings(BaseSettings):
     env: EnvironmentSettings
@@ -99,7 +118,8 @@ class Settings(BaseSettings):
     gmail: GmailSettings
     frontend: FrontendSettings
     logger: LoggerSettings
-
+    taskiq: TaskiqSettings
+    
     model_config = SettingsConfigDict(
         env_file=f".env.{os.getenv('ENV_STATE', 'dev')}",
         env_file_encoding="utf-8",

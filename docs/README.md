@@ -58,7 +58,7 @@
     Importance:
       🔴 - High - influence on architecture or behavior module
       🟠 - Medium - modification of partial functionality
-      🔵 - Low - correction without radical changes
+      🟢 - Low - correction without radical changes
 
     📌 How fill
       [YYYY-MM-DD] <importance flag> short topic

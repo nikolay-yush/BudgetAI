@@ -51,6 +51,58 @@ redis-restart: ## Restart Redis
 redis-logs: ## Show Redis logs
 	docker compose --env-file backend/.env.dev -f docker-compose.dev.yml logs -f redis
 
+
+# ==========================
+# ==== Background Worker Taskiq ===
+# ==========================
+
+WORKER_PID := /tmp/budgetai-worker.pid
+WORKER_LOG := /tmp/budgetai-worker.log
+
+.PHONY: taskiq-up taskiq-down taskiq-restart taskiq-logs taskiq-status
+
+taskiq-up: ## Start Taskiq worker locally
+	@if [ -f $(WORKER_PID) ] && kill -0 $$(cat $(WORKER_PID)) 2>/dev/null; then \
+		echo "Worker is already running."; \
+	else \
+		rm -f $(WORKER_PID); \
+		uv --directory backend run taskiq worker \
+			app.core.tasks.broker:broker \
+			app.features.notifications.tasks \
+			--workers 1 \
+			--max-async-tasks 5 \
+			--max-prefetch 0 \
+			>> $(WORKER_LOG) 2>&1 & \
+		echo $$! > $(WORKER_PID); \
+		echo "Worker started. PID: $$(cat $(WORKER_PID))"; \
+	fi
+
+taskiq-down: ## Stop Taskiq worker
+	@if [ -f $(WORKER_PID) ]; then \
+		kill $$(cat $(WORKER_PID)) 2>/dev/null || true; \
+		rm -f $(WORKER_PID); \
+		echo "Worker stopped."; \
+	else \
+		echo "Worker is not running."; \
+	fi
+
+taskiq-restart: ## Restart Taskiq worker
+	@$(MAKE) taskiq-down
+	@sleep 1
+	@$(MAKE) taskiq-up
+
+taskiq-logs: ## Follow Taskiq worker logs
+	@touch $(WORKER_LOG)
+	tail -f $(WORKER_LOG)
+
+taskiq-status: ## Check Taskiq worker status
+	@if [ -f $(WORKER_PID) ] && kill -0 $$(cat $(WORKER_PID)) 2>/dev/null; then \
+		echo "Worker is running. PID: $$(cat $(WORKER_PID))"; \
+	else \
+		echo "Worker is not running."; \
+	fi
+
+
 # ==========================
 # ==== Backend =============
 # ==========================

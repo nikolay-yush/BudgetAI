@@ -3,6 +3,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     UUID,
+    CheckConstraint,
     DateTime,
     Index,
     String,
@@ -35,6 +36,16 @@ class User(Base):
             "full_name",
             postgresql_using="gin",
             postgresql_ops={"full_name": "gin_trgm_ops"},
+        ),
+        Index(
+            "uq_users_recovery_email_lower",
+            text("lower(recovery_email)"),
+            unique=True,
+            postgresql_where=text("recovery_email IS NOT NULL"),
+        ),
+        CheckConstraint(
+            "recovery_email IS NOT NULL OR recovery_email_verified = false",
+            name="ck_users_recovery_email_verified",
         ),
     )
 
@@ -70,6 +81,16 @@ class User(Base):
 
     # Account verification and permissions.
     email_verified: Mapped[bool] = mapped_column(
+        default=False,
+        server_default="false",
+        nullable=False,
+    )
+    recovery_email: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+
+    recovery_email_verified: Mapped[bool] = mapped_column(
         default=False,
         server_default="false",
         nullable=False,

@@ -2,7 +2,7 @@ from collections.abc import AsyncGenerator
 
 import pytest
 from sqlalchemy import event
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db.postgres.engine import engine
 
@@ -52,3 +52,13 @@ async def postgres_session() -> AsyncGenerator[AsyncSession, None]:
 
             if transaction.is_active:
                 await transaction.rollback()
+
+
+@pytest.fixture
+def async_session_factory():
+    """Provide a factory for independent database sessions."""
+
+    return async_sessionmaker(
+        bind=engine,
+        expire_on_commit=False,
+    )
