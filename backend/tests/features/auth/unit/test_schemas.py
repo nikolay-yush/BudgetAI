@@ -8,8 +8,8 @@ from pydantic import ValidationError
 
 from app.features.auth.schemas import (
     AuthSessionRead,
-    AuthSessionsResponse,
     AuthSessionRevokeResponse,
+    AuthSessionsResponse,
     AuthUserRead,
     ChangePasswordRequest,
     ChangePasswordResponse,
@@ -30,7 +30,6 @@ from app.features.auth.schemas import (
     RegisterResponse,
 )
 from app.features.users.enums import UserRole, UserStatus
-
 
 # ---------------------------------------------------------------------------
 # RegisterRequest / RegisterResponse

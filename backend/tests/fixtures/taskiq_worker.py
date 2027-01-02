@@ -11,7 +11,7 @@ from app.core.tasks.broker import broker
 async def taskiq_worker() -> AsyncGenerator[None, None]:
     """Start and stop a Taskiq worker for integration tests."""
 
-    backend_dir = Path(__file__).resolve().parents[3]
+    backend_dir = Path(__file__).resolve().parents[2]
     process = None
     output_task = None
     broker_started = False
@@ -25,8 +25,9 @@ async def taskiq_worker() -> AsyncGenerator[None, None]:
             "run",
             "taskiq",
             "worker",
-            "app.core.tasks.broker:broker",
+            "app.core.tasks.worker:broker",
             "tests.core.tasks.test_broker",
+            "tests.features.notifications.integration.worker_tasks",
             "--workers",
             "1",
             "--max-async-tasks",

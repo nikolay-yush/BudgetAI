@@ -8,6 +8,7 @@ pytest_plugins = [
     "tests.fixtures.redis",
     "tests.fixtures.lifespan",
     "tests.fixtures.client",
+    "tests.fixtures.taskiq_worker"
 ]
 
 
